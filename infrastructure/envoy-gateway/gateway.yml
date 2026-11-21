@@ -1,0 +1,49 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: openpage-gateway
+  namespace: envoy-gateway-system
+spec:
+  gatewayClassName: eg
+  infrastructure:
+    parametersRef:
+      group: gateway.envoyproxy.io
+      kind: EnvoyProxy
+      name: openpage-proxy
+  listeners:
+    - name: https-platform
+      protocol: HTTPS
+      port: 443
+      hostname: xn--e1aamodgc0e.xn--p1ai
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - kind: Secret
+            name: openpage-wildcard-tls
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              openpage.networking/allow-gateway: "true"
+    - name: https-projects
+      protocol: HTTPS
+      port: 443
+      hostname: "*.xn--e1aamodgc0e.xn--p1ai"
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - kind: Secret
+            name: openpage-wildcard-tls
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              openpage.networking/allow-gateway: "true"
+    - name: http
+      protocol: HTTP
+      port: 80
+      allowedRoutes:
+        namespaces:
+          from: Same

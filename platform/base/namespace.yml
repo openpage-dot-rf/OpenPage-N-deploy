@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: openpage-platform
+  labels:
+    app.kubernetes.io/part-of: openpage
+    openpage.networking/allow-gateway: "true"

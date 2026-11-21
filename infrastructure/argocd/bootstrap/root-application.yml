@@ -1,0 +1,16 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: openpage-root
+  namespace: argocd
+spec:
+  project: default
+
+  source:
+    repoURL: https://github.com/openpage-dot-rf/OpenPage-N-Deploy.git
+    targetRevision: main
+    path: applications
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
