@@ -14,6 +14,8 @@ spec:
       valuesObject:
         defaultSettings:
           defaultReplicaCount: 1
+          defaultDataPath: /var/lib/longhorn
+          createDefaultDiskLabeledNodes: true
         persistence:
           defaultClassReplicaCount: 1
   destination:
