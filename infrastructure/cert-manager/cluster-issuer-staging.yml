@@ -1,0 +1,25 @@
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: letsencrypt-staging
+spec:
+  acme:
+    email: ТВОЙ_ТЕКУЩИЙ_ACME_EMAIL
+    server: https://acme-staging-v02.api.letsencrypt.org/directory
+    privateKeySecretRef:
+      name: letsencrypt-staging-account
+    solvers:
+      - selector:
+          dnsZones:
+            - xn--e1aamodgc0e.xn--p1ai
+        dns01:
+          webhook:
+            groupName: acme.xn--e1aamodgc0e.xn--p1ai
+            solverName: regru
+            config:
+              apiLoginRef:
+                name: regru-api-creds
+                key: login
+              apiPasswordRef:
+                name: regru-api-creds
+                key: password

@@ -3,5 +3,6 @@ kind: Kustomization
 
 resources:
   - cluster-issuer.yml
+  - cluster-issuer-staging.yml
   - openpage-certificate.yml
   - secrets/regru-api-creds.yaml
