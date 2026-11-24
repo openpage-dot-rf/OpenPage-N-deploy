@@ -3,3 +3,6 @@ kind: Kustomization
 
 resources:
   - ../../base
+  - secrets/postgres-sealedsecret.yml
+  - secrets/minio-sealedsecret.yml
+  - secrets/backend-sealedsecret.yml

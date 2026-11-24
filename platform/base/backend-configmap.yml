@@ -21,5 +21,21 @@ data:
   REGISTRATION_CODE_TTL_MINUTES: "10"
 
   S3_ENDPOINT_URL: "http://minio:9000"
+  S3_PUBLIC_ENDPOINT_URL: "https://s3.xn--e1aamodgc0e.xn--p1ai"
   S3_BUCKET_NAME: "openpage-knowledge"
+  # Backend default. Confirm the production MinIO region before rollout.
+  S3_REGION_NAME: "us-east-1"
   KNOWLEDGE_BOOK_MAX_UPLOAD_BYTES: "78643200"
+
+  # Backend default. Set manually after verifying X-Forwarded-For at Django behind Envoy Gateway.
+  DRF_NUM_PROXIES: "1"
+
+  # Backend defaults. Confirm or replace with the intended production limits before rollout.
+  DRF_THROTTLE_AUTH_LOGIN_IP_RATE: "30/hour"
+  DRF_THROTTLE_AUTH_LOGIN_EMAIL_RATE: "10/hour"
+  DRF_THROTTLE_AUTH_REGISTER_IP_RATE: "10/hour"
+  DRF_THROTTLE_AUTH_REGISTER_EMAIL_RATE: "3/hour"
+  DRF_THROTTLE_AUTH_EMAIL_IP_RATE: "30/hour"
+  DRF_THROTTLE_AUTH_EMAIL_RATE: "10/hour"
+  DRF_THROTTLE_KNOWLEDGE_BOOK_UPLOAD_RATE: "10/hour"
+  DRF_THROTTLE_KNOWLEDGE_ARTICLE_IMAGE_UPLOAD_RATE: "60/hour"

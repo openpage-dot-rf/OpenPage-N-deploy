@@ -5,6 +5,7 @@ resources:
   - namespace.yml
   - backend-deployment.yml
   - backend-configmap.yml
+  - backend-migrate-job.yml
   - postgres-pvc.yml
   - postgres-statefulset.yml
   - backend-service.yml

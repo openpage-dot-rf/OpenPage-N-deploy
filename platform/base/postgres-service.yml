@@ -5,10 +5,8 @@ metadata:
   namespace: openpage-platform
 spec:
   clusterIP: None
-
   selector:
     app.kubernetes.io/name: postgres
-
   ports:
     - name: postgres
       port: 5432
