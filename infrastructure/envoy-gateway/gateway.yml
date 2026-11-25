@@ -41,6 +41,21 @@ spec:
           selector:
             matchLabels:
               openpage.networking/allow-gateway: "true"
+    - name: https-admin
+      hostname: "*.xn--80aimpg.xn--e1aamodgc0e.xn--p1ai"
+      port: 443
+      protocol: HTTPS
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - kind: Secret
+            name: openpage-admin-wildcard-tls
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              openpage.networking/allow-admin-gateway: "true"
     - name: http
       protocol: HTTP
       port: 80

@@ -6,3 +6,5 @@ resources:
   - envoyproxy.yml
   - gateway.yml
   - http-redirect.yml
+  - admin-ca.yml
+  - admin-mtls.yml
