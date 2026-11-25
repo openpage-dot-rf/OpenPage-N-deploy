@@ -1,0 +1,16 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: grafana
+  namespace: monitoring
+spec:
+  parentRefs:
+    - name: openpage-gateway
+      namespace: envoy-gateway-system
+      sectionName: https-admin
+  hostnames:
+    - grafana.xn--80aimpg.xn--e1aamodgc0e.xn--p1ai
+  rules:
+    - backendRefs:
+        - name: monitoring-grafana
+          port: 80

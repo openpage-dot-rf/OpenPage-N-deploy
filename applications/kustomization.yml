@@ -13,3 +13,4 @@ resources:
   - infrastructure/monitoring.yml
   - infrastructure/loki.yml
   - infrastructure/alloy.yml
+  - infrastructure/monitoring-config.yml
