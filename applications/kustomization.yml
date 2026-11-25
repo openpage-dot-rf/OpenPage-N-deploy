@@ -14,3 +14,6 @@ resources:
   - infrastructure/loki.yml
   - infrastructure/alloy.yml
   - infrastructure/monitoring-config.yml
+  - infrastructure/headlamp.yml
+  - infrastructure/headlamp-config.yml
+  - infrastructure/argocd-config.yml

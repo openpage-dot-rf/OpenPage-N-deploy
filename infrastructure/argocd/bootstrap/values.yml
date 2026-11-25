@@ -1,0 +1,8 @@
+crds:
+  install: true
+
+configs:
+  params:
+    server.insecure: true
+  cm:
+    url: https://argocd.xn--80aimpg.xn--e1aamodgc0e.xn--p1ai
