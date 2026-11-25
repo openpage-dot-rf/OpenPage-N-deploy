@@ -44,3 +44,8 @@ spec:
     syncOptions:
       - CreateNamespace=true
       - ServerSideApply=true
+
+# Получение логина администратора Grafana:
+# kubectl -n monitoring get secret monitoring-grafana -o jsonpath='{.data.admin-user}' | base64 -d; echo
+# Получение пароля администратора Grafana:
+# kubectl -n monitoring get secret monitoring-grafana -o jsonpath='{.data.admin-password}' | base64 -d; echo
