@@ -1,0 +1,7 @@
+ipam:
+  mode: kubernetes
+kubeProxyReplacement: "false"
+operator:
+  replicas: 1
+routingMode: tunnel
+tunnelProtocol: vxlan

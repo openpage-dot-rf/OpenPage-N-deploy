@@ -17,3 +17,4 @@ resources:
   - infrastructure/headlamp.yml
   - infrastructure/headlamp-config.yml
   - infrastructure/argocd-config.yml
+  - infrastructure/coredns.yml
