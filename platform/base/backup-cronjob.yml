@@ -1,0 +1,137 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: openpage-backup
+  namespace: openpage-platform
+spec:
+  schedule: "0 3 * * *"
+  timeZone: Europe/Moscow
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 3600
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 5
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 21600
+      ttlSecondsAfterFinished: 604800
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: openpage-backup
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          nodeSelector:
+            kubernetes.io/hostname: k8s-worker-01
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 999
+            runAsGroup: 999
+            fsGroup: 999
+            fsGroupChangePolicy: OnRootMismatch
+            seccompProfile:
+              type: RuntimeDefault
+          initContainers:
+            - name: copy-mc
+              image: ghcr.io/ratcker/mc:release.2025-08-13t08-35-41z
+              command: ["/bin/sh", "-ec"]
+              args:
+                - 'cp "$(command -v mc)" /tools/mc'
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              volumeMounts:
+                - name: tools
+                  mountPath: /tools
+          containers:
+            - name: backup
+              image: postgres:17-bookworm
+              command: ["/bin/bash", "/scripts/backup.sh"]
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              env:
+                - name: PATH
+                  value: /tools:/usr/lib/postgresql/17/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+                - name: MC_CONFIG_DIR
+                  value: /tmp/mc
+                - name: BACKUP_RETENTION_DAYS
+                  value: "7"
+                - name: PGCONNECT_TIMEOUT
+                  value: "15"
+                - name: PGHOST
+                  valueFrom:
+                    configMapKeyRef:
+                      name: openpage-backend-config
+                      key: POSTGRES_HOST
+                - name: PGPORT
+                  valueFrom:
+                    configMapKeyRef:
+                      name: openpage-backend-config
+                      key: POSTGRES_PORT
+                - name: PGDATABASE
+                  valueFrom:
+                    secretKeyRef:
+                      name: openpage-postgres-secret
+                      key: POSTGRES_DB
+                - name: PGUSER
+                  valueFrom:
+                    secretKeyRef:
+                      name: openpage-postgres-secret
+                      key: POSTGRES_USER
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: openpage-postgres-secret
+                      key: POSTGRES_PASSWORD
+                - name: S3_ENDPOINT_URL
+                  valueFrom:
+                    configMapKeyRef:
+                      name: openpage-backend-config
+                      key: S3_ENDPOINT_URL
+                - name: S3_BUCKET_NAME
+                  valueFrom:
+                    configMapKeyRef:
+                      name: openpage-backend-config
+                      key: S3_BUCKET_NAME
+                - name: S3_ACCESS_KEY_ID
+                  valueFrom:
+                    secretKeyRef:
+                      name: openpage-minio-secret
+                      key: S3_ACCESS_KEY_ID
+                - name: S3_SECRET_ACCESS_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: openpage-minio-secret
+                      key: S3_SECRET_ACCESS_KEY
+              volumeMounts:
+                - name: backups
+                  mountPath: /var/backups/openpage
+                - name: script
+                  mountPath: /scripts
+                  readOnly: true
+                - name: tools
+                  mountPath: /tools
+                  readOnly: true
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: backups
+              hostPath:
+                # On k8s-worker-01: sudo install -d -o 999 -g 999 -m 0700 /var/backups/openpage
+                path: /var/backups/openpage
+                type: Directory
+            - name: script
+              configMap:
+                name: openpage-backup-script
+            - name: tools
+              emptyDir: {}
+            - name: tmp
+              emptyDir:
+                medium: Memory
+                sizeLimit: 16Mi

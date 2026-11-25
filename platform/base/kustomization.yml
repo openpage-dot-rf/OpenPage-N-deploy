@@ -14,6 +14,7 @@ resources:
   - minio-statefulset.yml
   - minio-service.yml
   - minio-init-job.yml
+  - backup-cronjob.yml
   - frontend-deployment.yml
   - frontend-service.yml
   - backend-httproute.yml
@@ -21,6 +22,10 @@ resources:
   - minio-httproute.yml
 
 configMapGenerator:
+  - name: openpage-backup-script
+    namespace: openpage-platform
+    files:
+      - scripts/backup.sh
   - name: minio-backend-policy
     namespace: openpage-platform
     files:
