@@ -6,4 +6,5 @@ resources:
   - cluster-issuer-staging.yml
   - openpage-certificate.yml
   - openpage-certificate-staging.yml
+  - openpage-admin-wildcard.yml
   - secrets/regru-api-creds.yaml

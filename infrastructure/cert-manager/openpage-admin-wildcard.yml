@@ -1,0 +1,14 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: openpage-admin-wildcard
+  namespace: envoy-gateway-system
+spec:
+  secretName: openpage-admin-wildcard-tls
+
+  issuerRef:
+    name: letsencrypt-production
+    kind: ClusterIssuer
+
+  dnsNames:
+    - "*.xn--80aimpg.xn--e1aamodgc0e.xn--p1ai"
