@@ -6,9 +6,9 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/tektoncd/operator.git
-    targetRevision: tekton-operator-0.81.2
-    path: charts/tekton-operator
+    repoURL: https://github.com/openpage-dot-rf/OpenPage-N-Deploy.git
+    targetRevision: main
+    path: infrastructure/tekton/operator/tekton-operator
     helm:
       releaseName: tekton-operator
       valuesObject:
