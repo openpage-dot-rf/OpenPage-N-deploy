@@ -18,3 +18,4 @@ resources:
   - infrastructure/headlamp-config.yml
   - infrastructure/argocd-config.yml
   - infrastructure/coredns.yml
+  - infrastructure/tekton-operator.yml
