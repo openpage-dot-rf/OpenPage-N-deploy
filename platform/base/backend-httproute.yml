@@ -13,24 +13,24 @@ spec:
     - xn--e1aamodgc0e.xn--p1ai
 
   rules:
-  - matches:
-      - path:
-          type: PathPrefix
-          value: /api/docs
-      - path:
-          type: PathPrefix
-          value: /api/schema
-    filters:
-      - type: ExtensionRef
-        extensionRef:
-          group: gateway.envoyproxy.io
-          kind: HTTPRouteFilter
-          name: not-found
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /api/docs
+        - path:
+            type: PathPrefix
+            value: /api/schema
+      filters:
+        - type: ExtensionRef
+          extensionRef:
+            group: gateway.envoyproxy.io
+            kind: HTTPRouteFilter
+            name: not-found
 
-  - matches:
-      - path:
-          type: PathPrefix
-          value: /api
-    backendRefs:
-      - name: backend
-        port: 8000
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /api
+      backendRefs:
+        - name: backend
+          port: 8000

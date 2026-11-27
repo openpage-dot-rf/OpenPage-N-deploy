@@ -11,30 +11,30 @@ spec:
   hostnames:
     - xn--80aa5afjdkos.xn--80aimpg.xn--e1aamodgc0e.xn--p1ai
   rules:
-  - matches:
+    - matches:
+        - path:
+            type: Exact
+            value: /
+      filters:
+        - type: RequestRedirect
+          requestRedirect:
+            path:
+              type: ReplaceFullPath
+              replaceFullPath: /admin/
+            statusCode: 302
+    - matches:
       - path:
-          type: Exact
-          value: /
-    filters:
-      - type: RequestRedirect
-        requestRedirect:
-          path:
-            type: ReplaceFullPath
-            replaceFullPath: /admin/
-          statusCode: 302
-  - matches:
-    - path:
-        type: PathPrefix
-        value: /admin
-    - path:
-        type: PathPrefix
-        value: /static
-    - path:
-        type: PathPrefix
-        value: /api/docs
-    - path:
-        type: PathPrefix
-        value: /api/schema
+          type: PathPrefix
+          value: /admin
+      - path:
+          type: PathPrefix
+          value: /static
+      - path:
+          type: PathPrefix
+          value: /api/docs
+      - path:
+          type: PathPrefix
+          value: /api/schema
   backendRefs:
     - name: backend
       port: 8000
