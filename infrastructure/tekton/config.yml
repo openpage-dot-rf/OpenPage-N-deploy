@@ -5,3 +5,5 @@ metadata:
 spec:
   targetNamespace: tekton-pipelines
   profile: lite
+  pipeline:
+    set-security-context: true
