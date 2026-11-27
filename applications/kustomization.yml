@@ -19,3 +19,4 @@ resources:
   - infrastructure/argocd-config.yml
   - infrastructure/coredns.yml
   - infrastructure/tekton-operator.yml
+  - infrastructure/tekton-config.yml
