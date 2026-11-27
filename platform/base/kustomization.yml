@@ -21,6 +21,7 @@ resources:
   - frontend-httproute.yml
   - minio-httproute.yml
   - backend-admin-httproute.yml
+  - not-found-filter.yml
 
 configMapGenerator:
   - name: openpage-backup-script
