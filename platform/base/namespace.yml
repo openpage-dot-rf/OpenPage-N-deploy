@@ -5,3 +5,4 @@ metadata:
   labels:
     app.kubernetes.io/part-of: openpage
     openpage.networking/allow-gateway: "true"
+    openpage.networking/allow-admin-gateway: "true"

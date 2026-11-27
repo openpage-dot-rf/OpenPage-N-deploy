@@ -6,20 +6,16 @@ metadata:
 
 data:
   DJANGO_DEBUG: "False"
-  DJANGO_ALLOWED_HOSTS: "backend,xn--e1aamodgc0e.xn--p1ai"
+  DJANGO_ALLOWED_HOSTS: "backend,xn--e1aamodgc0e.xn--p1ai,xn--80aa5afjdkos.xn--80aimpg.xn--e1aamodgc0e.xn--p1ai"
   DJANGO_DATABASE_ENGINE: "postgresql"
-
   POSTGRES_HOST: "postgres"
   POSTGRES_PORT: "5432"
-
   DJANGO_EMAIL_BACKEND: "django.core.mail.backends.smtp.EmailBackend"
   DJANGO_EMAIL_HOST: "smtp.gmail.com"
   DJANGO_EMAIL_PORT: "587"
   DJANGO_EMAIL_USE_TLS: "True"
   DJANGO_EMAIL_TIMEOUT: "10"
-
   REGISTRATION_CODE_TTL_MINUTES: "10"
-
   S3_ENDPOINT_URL: "http://minio:9000"
   S3_PUBLIC_ENDPOINT_URL: "https://s3.xn--e1aamodgc0e.xn--p1ai"
   S3_BUCKET_NAME: "openpage-knowledge"

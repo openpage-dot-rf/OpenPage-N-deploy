@@ -1,0 +1,23 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: openpage-backend-admin
+  namespace: openpage-platform
+spec:
+  parentRefs:
+    - name: openpage-gateway
+      namespace: envoy-gateway-system
+      sectionName: https-admin
+  hostnames:
+    - xn--80aa5afjdkos.xn--80aimpg.xn--e1aamodgc0e.xn--p1ai
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /admin
+        - path:
+            type: PathPrefix
+            value: /static
+      backendRefs:
+        - name: backend
+          port: 8000
