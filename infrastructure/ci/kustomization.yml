@@ -9,3 +9,4 @@ resources:
   - resourcequota.yml
   - limitrange.yml
   - networkpolicy.yml
+  - egress.yml
