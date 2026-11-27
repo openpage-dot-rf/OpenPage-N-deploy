@@ -20,3 +20,4 @@ resources:
   - infrastructure/coredns.yml
   - infrastructure/tekton-operator.yml
   - infrastructure/tekton-config.yml
+  - infrastructure/openpage-ci.yml

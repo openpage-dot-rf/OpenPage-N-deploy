@@ -1,0 +1,18 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: openpage-ci
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/openpage-dot-rf/OpenPage-N-Deploy.git
+    targetRevision: main
+    path: infrastructure/ci
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: openpage-ci
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true

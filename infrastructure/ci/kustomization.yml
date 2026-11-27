@@ -1,0 +1,11 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: openpage-ci
+
+resources:
+  - namespace.yml
+  - serviceaccount.yml
+  - resourcequota.yml
+  - limitrange.yml
+  - networkpolicy.yml
