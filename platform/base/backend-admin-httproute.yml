@@ -22,19 +22,20 @@ spec:
               type: ReplaceFullPath
               replaceFullPath: /admin/
             statusCode: 302
+
     - matches:
-      - path:
-          type: PathPrefix
-          value: /admin
-      - path:
-          type: PathPrefix
-          value: /static
-      - path:
-          type: PathPrefix
-          value: /api/docs
-      - path:
-          type: PathPrefix
-          value: /api/schema
-  backendRefs:
-    - name: backend
-      port: 8000
+        - path:
+            type: PathPrefix
+            value: /admin
+        - path:
+            type: PathPrefix
+            value: /static
+        - path:
+            type: PathPrefix
+            value: /api/docs
+        - path:
+            type: PathPrefix
+            value: /api/schema
+      backendRefs:
+        - name: backend
+          port: 8000
