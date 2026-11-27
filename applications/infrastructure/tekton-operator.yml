@@ -16,6 +16,9 @@ spec:
         operator:
           autoInstallComponents: false
           replicas: 1
+          additionalEnvs:
+            - name: IMAGE_PIPELINES_ARG__SHELL_IMAGE
+              value: docker.io/library/busybox:1.37
         webhook:
           replicas: 1
         service:
