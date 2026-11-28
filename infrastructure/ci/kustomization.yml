@@ -16,3 +16,4 @@ resources:
   - limitrange.yml
   - networkpolicy.yml
   - egress.yml
+  - ghcr-publisher.yml
