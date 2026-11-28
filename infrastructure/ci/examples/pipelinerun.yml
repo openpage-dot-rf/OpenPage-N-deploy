@@ -1,0 +1,44 @@
+# Set the repository URL, full commit SHA, Dockerfile, context and GHCR destination before use.
+apiVersion: tekton.dev/v1
+kind: PipelineRun
+metadata:
+  generateName: openpage-build-image-
+  namespace: openpage-ci
+spec:
+  pipelineRef:
+    name: openpage-build-image
+  taskRunTemplate:
+    serviceAccountName: openpage-builder
+    podTemplate:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+  timeouts:
+    pipeline: 2h25m
+    tasks: 2h20m
+  params:
+    - name: repository-url
+      value: https://github.com/openpage-dot-rf/REPLACE-WITH-PUBLIC-REPOSITORY.git
+    - name: commit-sha
+      value: REPLACE-WITH-FULL-COMMIT-SHA
+    - name: dockerfile
+      value: Dockerfile
+    - name: context
+      value: "."
+    - name: image-repository
+      value: ghcr.io/openpage-dot-rf/engine
+    - name: image-tag
+      value: REPLACE-WITH-IMAGE-TAG
+  workspaces:
+    - name: shared
+      volumeClaimTemplate:
+        spec:
+          storageClassName: longhorn
+          accessModes: [ReadWriteOnce]
+          resources:
+            requests:
+              storage: 6Gi

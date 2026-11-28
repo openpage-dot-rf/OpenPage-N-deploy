@@ -1,0 +1,123 @@
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: openpage-build
+spec:
+  params:
+    - name: dockerfile
+      type: string
+      description: Dockerfile path relative to the repository root.
+    - name: context
+      type: string
+      description: Build context directory relative to the repository root.
+  workspaces:
+    - name: shared
+  volumes:
+    - name: tools
+      emptyDir:
+        sizeLimit: 8Mi
+    - name: ca-bundle
+      configMap:
+        name: kaniko-ca-bundle
+  steps:
+    # The Kaniko executor image does not provide a shell.
+    - name: prepare-tools
+      image: docker.io/library/busybox:1.37.0-uclibc@sha256:7aa3d3c53cc1ed823c6a5967ebaac87700a5b0766af45ff599dbca3506c8b072
+      securityContext:
+        runAsNonRoot: true
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop: [ALL]
+      computeResources:
+        requests:
+          cpu: 100m
+          memory: 128Mi
+          ephemeral-storage: 256Mi
+        limits:
+          cpu: 200m
+          memory: 128Mi
+          ephemeral-storage: 256Mi
+      volumeMounts:
+        - name: tools
+          mountPath: /kaniko-tools
+      command: [/bin/cp]
+      args: [/bin/busybox, /kaniko-tools/busybox]
+    - name: kaniko
+      image: ghcr.io/osscontainertools/kaniko@sha256:8962b12cec23cfd652daa8ae6ec481ca2315145e9a9047f55a2ac3971dd7a3b1
+      securityContext:
+        runAsUser: 0
+        runAsGroup: 0
+        runAsNonRoot: false
+        privileged: false
+        allowPrivilegeEscalation: false
+      computeResources:
+        requests:
+          cpu: 800m
+          memory: 1Gi
+          ephemeral-storage: 2Gi
+        limits:
+          cpu: "2"
+          memory: 2Gi
+          ephemeral-storage: 5Gi
+      volumeMounts:
+        - name: tools
+          mountPath: /kaniko-tools
+          readOnly: true
+        - name: ca-bundle
+          mountPath: /certs
+          readOnly: true
+      env:
+        - name: DOCKERFILE_PATH
+          value: $(params.dockerfile)
+        - name: CONTEXT_PATH
+          value: $(params.context)
+        - name: WORKSPACE_PATH
+          value: $(workspaces.shared.path)
+        - name: SSL_CERT_FILE
+          value: /certs/ca-certificates.crt
+      script: |
+        #!/kaniko-tools/busybox sh
+        set -eu
+        umask 022
+        source_root="$WORKSPACE_PATH/source"
+        if [ ! -d "$source_root" ] || [ -L "$source_root" ]; then
+          echo "Expected a checkout in the workspace source directory." >&2
+          exit 1
+        fi
+
+        resolve_source_path() {
+          case "$1" in
+            ''|/*) echo "Build paths must be relative to the checkout." >&2; return 1 ;;
+          esac
+          # The marker preserves file names ending in a newline.
+          resolved=$(/kaniko-tools/busybox realpath "$source_root/$1" && printf '.')
+          resolved=${resolved%??}
+          case "$resolved" in
+            "$source_root"|"$source_root"/*) ;;
+            *) echo "Build path resolves outside the checkout." >&2; return 1 ;;
+          esac
+        }
+
+        resolve_source_path "$DOCKERFILE_PATH"
+        dockerfile=$resolved
+        resolve_source_path "$CONTEXT_PATH"
+        context=$resolved
+        if [ ! -f "$dockerfile" ] || [ ! -d "$context" ]; then
+          echo "Expected a Dockerfile and a build context directory." >&2
+          exit 1
+        fi
+
+        artifacts_dir="$WORKSPACE_PATH/artifacts"
+        image_path="$artifacts_dir/image"
+        if [ -L "$artifacts_dir" ] || [ -L "$image_path" ] || [ -e "$image_path" ]; then
+          echo "Expected a fresh OCI layout path in the workspace artifacts directory." >&2
+          exit 1
+        fi
+        /kaniko-tools/busybox mkdir -p -- "$artifacts_dir"
+        exec /kaniko/executor \
+          --dockerfile="$dockerfile" \
+          --context="dir://$context" \
+          --no-push \
+          --no-push-cache \
+          --cache=false \
+          --oci-layout-path="$image_path"

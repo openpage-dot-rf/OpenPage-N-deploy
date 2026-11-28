@@ -1,0 +1,139 @@
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: openpage-publish
+spec:
+  params:
+    - name: image-repository
+      type: string
+    - name: image-tag
+      type: string
+  workspaces:
+    - name: shared
+      readOnly: true
+  results:
+    - name: image-digest
+      description: Manifest digest written by Skopeo after the copy.
+    - name: image-reference
+      description: Published image repository and manifest digest.
+  volumes:
+    - name: publish-tmp
+      emptyDir:
+        medium: Memory
+        sizeLimit: 16Mi
+    - name: ca-bundle
+      configMap:
+        name: kaniko-ca-bundle
+  steps:
+    - name: skopeo
+      # TODO: Pin the verified image digest.
+      image: quay.io/skopeo/stable:latest
+      securityContext:
+        runAsNonRoot: true
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop: [ALL]
+      computeResources:
+        requests:
+          cpu: 200m
+          memory: 256Mi
+          ephemeral-storage: 256Mi
+        limits:
+          cpu: "1"
+          memory: 768Mi
+          ephemeral-storage: 1Gi
+      volumeMounts:
+        - name: publish-tmp
+          mountPath: /publish-tmp
+        - name: ca-bundle
+          mountPath: /certs
+          readOnly: true
+      env:
+        - name: IMAGE_REPOSITORY
+          value: $(params.image-repository)
+        - name: IMAGE_TAG
+          value: $(params.image-tag)
+        - name: WORKSPACE_PATH
+          value: $(workspaces.shared.path)
+        - name: IMAGE_DIGEST_RESULT
+          value: $(results.image-digest.path)
+        - name: IMAGE_REFERENCE_RESULT
+          value: $(results.image-reference.path)
+        - name: SSL_CERT_FILE
+          value: /certs/ca-certificates.crt
+        - name: LC_ALL
+          value: C
+        - name: GHCR_USERNAME
+          valueFrom:
+            secretKeyRef:
+              name: ghcr-publisher
+              key: username
+        - name: GHCR_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: ghcr-publisher
+              key: password
+      script: |
+        #!/bin/sh
+        set -eu
+        umask 077
+
+        case "$IMAGE_REPOSITORY" in
+          *[!a-z0-9./_-]*) echo "Invalid image repository." >&2; exit 1 ;;
+          ghcr.io/openpage-dot-rf/?*) ;;
+          *) echo "Publication is restricted to ghcr.io/openpage-dot-rf/." >&2; exit 1 ;;
+        esac
+        repository_path=${IMAGE_REPOSITORY#ghcr.io/openpage-dot-rf/}
+        if ! printf '%s\n' "$repository_path" |
+            grep -Eq '^[a-z0-9]+(([._]|__|-+)[a-z0-9]+)*(/[a-z0-9]+(([._]|__|-+)[a-z0-9]+)*)*$'; then
+          echo "Invalid GHCR repository path." >&2
+          exit 1
+        fi
+        case "$IMAGE_TAG" in
+          ''|[.-]*|*[!a-zA-Z0-9_.-]*) echo "Invalid image tag." >&2; exit 1 ;;
+        esac
+        if [ "${#IMAGE_REPOSITORY}" -gt 255 ] || [ "${#IMAGE_TAG}" -gt 128 ]; then
+          echo "Image repository or tag exceeds the maximum length." >&2
+          exit 1
+        fi
+
+        image_path="$WORKSPACE_PATH/artifacts/image"
+        if [ ! -d "$image_path/blobs" ] || [ ! -s "$image_path/oci-layout" ] ||
+           [ ! -s "$image_path/index.json" ]; then
+          echo "Expected an OCI image layout in the workspace artifacts directory." >&2
+          exit 1
+        fi
+        if ! tr '\r\n' '  ' <"$image_path/oci-layout" |
+            grep -Eq '^[[:space:]]*\{[[:space:]]*"imageLayoutVersion"[[:space:]]*:[[:space:]]*"1\.0\.0"[[:space:]]*\}[[:space:]]*$'; then
+          echo "Expected the OCI layout version written by Kaniko (1.0.0)." >&2
+          exit 1
+        fi
+        oci_source="oci:$image_path"
+        skopeo inspect --no-tags "$oci_source" >/dev/null
+
+        tmp_dir=$(mktemp -d /publish-tmp/skopeo.XXXXXX)
+        trap 'rm -rf -- "$tmp_dir"' EXIT
+        trap 'exit 1' HUP INT TERM
+        authfile="$tmp_dir/auth.json"
+        printf '%s\n' '{"auths":{}}' >"$authfile"
+        printf '%s\n' "$GHCR_PASSWORD" |
+          skopeo login --authfile "$authfile" --username="$GHCR_USERNAME" --password-stdin ghcr.io
+        unset GHCR_USERNAME GHCR_PASSWORD
+        skopeo copy --authfile "$authfile" --preserve-digests --digestfile "$tmp_dir/digest" \
+          "$oci_source" "docker://$IMAGE_REPOSITORY:$IMAGE_TAG"
+
+        digest=$(cat "$tmp_dir/digest")
+        digest_hex=${digest#sha256:}
+        case "$digest" in
+          sha256:*) ;;
+          *) echo "Expected a SHA-256 manifest digest." >&2; exit 1 ;;
+        esac
+        case "$digest_hex" in
+          ''|*[!0123456789abcdef]*) echo "Invalid manifest digest." >&2; exit 1 ;;
+        esac
+        if [ "${#digest_hex}" -ne 64 ]; then
+          echo "Invalid SHA-256 digest length." >&2
+          exit 1
+        fi
+        printf '%s' "$digest" >"$IMAGE_DIGEST_RESULT"
+        printf '%s@%s' "$IMAGE_REPOSITORY" "$digest" >"$IMAGE_REFERENCE_RESULT"

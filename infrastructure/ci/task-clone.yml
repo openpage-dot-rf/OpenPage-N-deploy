@@ -1,0 +1,88 @@
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: openpage-clone
+spec:
+  params:
+    - name: repository-url
+      type: string
+      description: Public HTTPS Git repository URL without credentials.
+    - name: commit-sha
+      type: string
+      description: Full Git commit object ID.
+  workspaces:
+    - name: shared
+  steps:
+    - name: clone
+      image: docker.io/alpine/git:v2.49.1@sha256:c0280cf9572316299b08544065d3bf35db65043d5e3963982ec50647d2746e26
+      securityContext:
+        runAsNonRoot: true
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop: [ALL]
+      computeResources:
+        requests:
+          cpu: 100m
+          memory: 128Mi
+          ephemeral-storage: 256Mi
+        limits:
+          cpu: 500m
+          memory: 512Mi
+          ephemeral-storage: 1Gi
+      env:
+        - name: REPOSITORY_URL
+          value: $(params.repository-url)
+        - name: COMMIT_SHA
+          value: $(params.commit-sha)
+        - name: WORKSPACE_PATH
+          value: $(workspaces.shared.path)
+        - name: GIT_CONFIG_NOSYSTEM
+          value: "1"
+        - name: GIT_CONFIG_GLOBAL
+          value: /dev/null
+        - name: GIT_TERMINAL_PROMPT
+          value: "0"
+        - name: GIT_ASKPASS
+          value: /bin/false
+        - name: GIT_ALLOW_PROTOCOL
+          value: https
+      script: |
+        #!/bin/sh
+        set -eu
+
+        case "$REPOSITORY_URL" in
+          https://?*/*) ;;
+          *) echo "Expected a public HTTPS repository URL." >&2; exit 1 ;;
+        esac
+        authority=${REPOSITORY_URL#https://}
+        authority=${authority%%/*}
+        case "$authority" in
+          *@*) echo "Credentials in repository URLs are forbidden." >&2; exit 1 ;;
+        esac
+        case "$REPOSITORY_URL" in
+          *'?'*|*'#'*|*\\*|*[[:space:][:cntrl:]]*)
+            echo "Invalid repository URL." >&2; exit 1 ;;
+        esac
+
+        case "$COMMIT_SHA" in
+          ''|*[!0123456789abcdefABCDEF]*)
+            echo "Expected a full hexadecimal commit SHA." >&2; exit 1 ;;
+        esac
+        case "${#COMMIT_SHA}" in
+          40) object_format=sha1 ;;
+          64) object_format=sha256 ;;
+          *) echo "Expected a 40- or 64-character commit SHA." >&2; exit 1 ;;
+        esac
+        commit=$(printf '%s' "$COMMIT_SHA" | tr 'A-F' 'a-f')
+
+        checkout=$(mktemp -d "$WORKSPACE_PATH/.clone.XXXXXX")
+        trap 'rm -rf -- "$checkout"' EXIT
+        git init --quiet --object-format="$object_format" "$checkout"
+        git -C "$checkout" fetch --no-tags --depth=1 -- "$REPOSITORY_URL" "$commit"
+        git -C "$checkout" checkout --detach "$commit"
+        if [ "$(git -C "$checkout" rev-parse --verify HEAD)" != "$commit" ]; then
+          echo "Checked-out HEAD differs from the requested commit." >&2
+          exit 1
+        fi
+        chmod 0755 "$checkout"
+        mv -T -- "$checkout" "$WORKSPACE_PATH/source"

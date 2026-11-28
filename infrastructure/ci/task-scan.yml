@@ -1,0 +1,63 @@
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: openpage-scan
+spec:
+  workspaces:
+    - name: shared
+      readOnly: true
+  volumes:
+    - name: trivy-cache
+      emptyDir:
+        sizeLimit: 3Gi
+    - name: ca-bundle
+      configMap:
+        name: kaniko-ca-bundle
+  steps:
+    - name: trivy
+      image: docker.io/aquasec/trivy@sha256:bcc376de8d77cfe086a917230e818dc9f8528e3c852f7b1aff648949b6258d1c
+      timeout: 44m
+      securityContext:
+        runAsNonRoot: true
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop: [ALL]
+      computeResources:
+        requests:
+          cpu: 500m
+          memory: 768Mi
+          ephemeral-storage: 1Gi
+        limits:
+          cpu: 1500m
+          memory: 2Gi
+          ephemeral-storage: 4Gi
+      volumeMounts:
+        - name: trivy-cache
+          mountPath: /trivy-cache
+        - name: ca-bundle
+          mountPath: /certs
+          readOnly: true
+      env:
+        - name: WORKSPACE_PATH
+          value: $(workspaces.shared.path)
+        - name: SSL_CERT_FILE
+          value: /certs/ca-certificates.crt
+        - name: TMPDIR
+          value: /trivy-cache
+      script: |
+        #!/bin/sh
+        set -eu
+
+        report=/trivy-cache/report.json
+        trivy image \
+          --input "$WORKSPACE_PATH/artifacts/image" \
+          --cache-dir /trivy-cache \
+          --timeout 40m \
+          --scanners vuln \
+          --severity HIGH,CRITICAL \
+          --no-progress \
+          --format json \
+          --output "$report"
+        trivy convert --timeout 1m --scanners vuln --format table --severity HIGH,CRITICAL "$report"
+        # Apply the gate to the same report shown in the step log.
+        trivy convert --timeout 1m --format json --severity CRITICAL --exit-code 1 "$report" >/dev/null

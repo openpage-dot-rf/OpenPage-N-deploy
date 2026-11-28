@@ -17,3 +17,8 @@ resources:
   - networkpolicy.yml
   - egress.yml
   - ghcr-publisher.yml
+  - task-clone.yml
+  - task-build.yml
+  - task-scan.yml
+  - task-publish.yml
+  - pipeline.yml
