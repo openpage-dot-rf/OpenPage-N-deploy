@@ -1,7 +1,13 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
-
 namespace: openpage-ci
+
+configMapGenerator:
+  - name: kaniko-ca-bundle
+    files:
+      - ca-certificates.crt
+generatorOptions:
+  disableNameSuffixHash: true
 
 resources:
   - namespace.yml
