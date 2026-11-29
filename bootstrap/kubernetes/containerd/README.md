@@ -5,7 +5,7 @@
 ## Установка
 
 sudo apt update
-sudo apt install -y containerd
+sudo apt install -y containerd procps
 
 ## Настройка модулей ядра
 
@@ -16,8 +16,16 @@ sudo modprobe br_netfilter
 ## Настройка сетевых параметров ядра
 
 sudo cp 99-kubernetes.conf /etc/sysctl.d/99-kubernetes.conf
-sudo sysctl --system
+sudo /usr/sbin/sysctl --system
 
+## Лимиты inotify
+
+Выполнить на каждой ноде, включая control plane и worker. Лимиты увеличены после ошибки `fsnotify watcher: too many open files` при потоковом чтении логов контейнеров.
+
+```sh
+sudo install -m 0644 99-openpage.conf /etc/sysctl.d/99-openpage.conf &&
+  sudo /usr/sbin/sysctl --load=/etc/sysctl.d/99-openpage.conf
+```
 
 ## Настройка containerd
 

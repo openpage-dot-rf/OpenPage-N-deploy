@@ -2,7 +2,7 @@
 
 ## Установка пакетов
 
-Выполняется на всех нодах после настройки containerd.
+Выполняется на всех нодах после [подготовки containerd](../containerd/README.md), которая включает настройку лимитов inotify.
 
 sudo apt install -y curl gpg
 sudo mkdir -p /etc/apt/keyrings
