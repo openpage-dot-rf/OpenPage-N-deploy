@@ -1,0 +1,34 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: openpage-user-projects
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: [missingkey=error]
+  generators:
+    - git:
+        repoURL: https://github.com/openpage-dot-rf/OpenPage-GitOps.git
+        revision: main
+        directories:
+          - path: projects/*
+  syncPolicy:
+    preserveResourcesOnDeletion: true
+  template:
+    metadata:
+      name: "openpage-{{ .path.basename }}"
+    spec:
+      project: openpage-user-projects
+      source:
+        repoURL: https://github.com/openpage-dot-rf/OpenPage-GitOps.git
+        targetRevision: main
+        path: "{{ .path.path }}"
+        directory:
+          recurse: false
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: "openpage-{{ .path.basename }}"
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true

@@ -21,3 +21,5 @@ resources:
   - infrastructure/tekton-operator.yml
   - infrastructure/tekton-config.yml
   - infrastructure/openpage-ci.yml
+  - user-projects/project.yml
+  - user-projects/applicationset.yml
