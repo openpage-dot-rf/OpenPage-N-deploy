@@ -22,3 +22,4 @@ resources:
   - task-scan.yml
   - task-publish.yml
   - pipeline.yml
+  - ci-adapter-rbac.yml
