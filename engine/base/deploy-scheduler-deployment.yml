@@ -47,11 +47,11 @@ spec:
                   name: openpage-scheduler-django
                   key: DJANGO_SCHEDULER_TOKEN
             - name: GITOPS_SSH_KEY
-              value: /run/secrets/gitops-ssh-key
+              value: /etc/openpage/secrets/gitops-ssh-key
             - name: SCHEDULER_CLEANUP_KUBECONFIG
-              value: /run/secrets/scheduler-cleanup-kubeconfig
+              value: /etc/openpage/secrets/scheduler-cleanup-kubeconfig
             - name: SCHEDULER_GHCR_TOKEN_FILE
-              value: /run/secrets/scheduler-ghcr-delete-token
+              value: /etc/openpage/secrets/scheduler-ghcr-delete-token
             - name: XDG_CACHE_HOME
               value: /tmp/cache
             - name: XDG_CONFIG_HOME
@@ -64,7 +64,7 @@ spec:
             - name: worktree
               mountPath: /var/lib/openpage/worktree
             - name: scheduler-files
-              mountPath: /run/secrets
+              mountPath: /etc/openpage/secrets
               readOnly: true
             - name: known-hosts
               mountPath: /home/scheduler/.ssh
