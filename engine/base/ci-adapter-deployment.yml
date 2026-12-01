@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ci-adapter
+  namespace: openpage-engine
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: ci-adapter
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: ci-adapter
+    spec:
+      serviceAccountName: openpage-ci-adapter
+      automountServiceAccountToken: true
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: ci-adapter
+          image: ghcr.io/ratcker/openpage-ci-adapter:main
+          imagePullPolicy: Always
+          envFrom:
+            - configMapRef:
+                name: openpage-engine-config
+          env:
+            - name: ENGINE_CI_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: openpage-engine-tokens
+                  key: ENGINE_CI_TOKEN
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]

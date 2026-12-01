@@ -3,6 +3,7 @@ kind: Kustomization
 
 resources:
   - platform.yml
+  - engine.yml
   - infrastructure/sealed-secrets.yml
   - infrastructure/longhorn.yml
   - infrastructure/cert-manager.yml

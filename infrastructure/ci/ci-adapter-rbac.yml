@@ -25,7 +25,7 @@ metadata:
 subjects:
   - kind: ServiceAccount
     name: openpage-ci-adapter
-    namespace: openpage-ci
+    namespace: openpage-engine
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: Role

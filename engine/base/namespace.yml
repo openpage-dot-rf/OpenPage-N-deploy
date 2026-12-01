@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: openpage-engine
+  labels:
+    app.kubernetes.io/part-of: openpage
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"

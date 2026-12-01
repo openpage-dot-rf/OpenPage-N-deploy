@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: openpage-engine-config
+  namespace: openpage-engine
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+data:
+  ENGINE_API_URL: http://engine-api:4444

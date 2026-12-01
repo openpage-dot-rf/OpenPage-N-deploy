@@ -6,3 +6,4 @@ resources:
   - secrets/postgres-sealedsecret.yml
   - secrets/minio-sealedsecret.yml
   - secrets/backend-sealedsecret.yml
+  - secrets/engine-sealedsecret.yml

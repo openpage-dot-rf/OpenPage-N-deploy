@@ -1,0 +1,70 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: engine-api
+  namespace: openpage-engine
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: engine-api
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: engine-api
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 15
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: engine-api
+          image: ghcr.io/ratcker/openpage-engine-api:main
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 4444
+          env:
+            - name: ENGINE_HTTP_ADDR
+              value: 0.0.0.0:4444
+            - name: ENGINE_DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: openpage-engine-postgres
+                  key: ENGINE_DATABASE_URL
+            - name: ENGINE_PLATFORM_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: openpage-engine-tokens
+                  key: ENGINE_PLATFORM_TOKEN
+            - name: ENGINE_WATCHER_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: openpage-engine-tokens
+                  key: ENGINE_WATCHER_TOKEN
+            - name: ENGINE_CI_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: openpage-engine-tokens
+                  key: ENGINE_CI_TOKEN
+            - name: ENGINE_SCHEDULER_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: openpage-engine-tokens
+                  key: ENGINE_SCHEDULER_TOKEN
+          readinessProbe:
+            exec:
+              command: ["/engine-api", "-healthcheck"]
+            periodSeconds: 5
+            timeoutSeconds: 7
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]

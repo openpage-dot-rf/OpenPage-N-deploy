@@ -29,6 +29,8 @@ spec:
                 name: openpage-postgres-secret
             - secretRef:
                 name: openpage-backend-secret
+            - secretRef:
+                name: openpage-backend-engine
           env:
             - name: S3_ACCESS_KEY_ID
               valueFrom:
