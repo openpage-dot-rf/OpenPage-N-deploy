@@ -35,3 +35,4 @@ data:
 
   ENGINE_API_URL: "http://engine-api.openpage-engine.svc:4444"
   SEALED_SECRETS_CERT_PATH: "/etc/openpage/sealed-secrets.pem"
+  PROJECTS_BASE_DOMAIN: "xn--e1aamodgc0e.xn--p1ai"
