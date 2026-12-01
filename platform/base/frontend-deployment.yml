@@ -18,6 +18,7 @@ spec:
       containers:
         - name: frontend
           image: ghcr.io/ratcker/openpage-frontend:main
+          imagePullPolicy: Always
           ports:
             - name: http
               containerPort: 8080
